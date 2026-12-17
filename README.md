@@ -73,13 +73,14 @@ Optional but recommended for production uploads:
 - `STORAGE_PROVIDER=vercel-blob`
 - `BLOB_READ_WRITE_TOKEN=<your token>`
 
-Then sync DB:
+Generate the Prisma client and synchronize your disposable local database:
 
 ```bash
 npm run db:generate
 npm run db:push
-npm run db:seed
 ```
+
+The demo seed is optional and destructive. Run it only after configuring the explicit local-only seed variables described below.
 
 4. Run app:
 
