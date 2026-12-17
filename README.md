@@ -87,11 +87,20 @@ npm run db:seed
 npm run dev
 ```
 
-## Default Seed Credentials
+## Demo seed safety
 
-- Admin: `emad@liftcontrol.sa` / `Admin@1234`
-- Supervisor: `sara@liftcontrol.sa` / `Supervisor@1234`
-- User: `omar.client@example.com` / `User@1234`
+The demo seeder **deletes existing application records before inserting sample data**. It is intended only for a disposable local database and refuses to run in production.
+
+Set these values in your local, untracked `.env` file before running it:
+
+- `ALLOW_DESTRUCTIVE_DEMO_SEED=true`
+- `SEED_ADMIN_PASSWORD`
+- `SEED_SUPERVISOR_PASSWORD`
+- `SEED_USER_PASSWORD`
+
+Each seed password must be unique and at least 16 characters. No default login credentials are published or embedded in the seed script. Never run the demo seeder against a production or valuable database.
+
+If this application was previously deployed with historical demo credentials, treat those credentials as compromised: change the affected account passwords and revoke existing sessions in the live application.
 
 ## Production Checks
 
