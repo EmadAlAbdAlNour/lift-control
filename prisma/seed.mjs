@@ -10,10 +10,35 @@ import {
 
 const prisma = new PrismaClient();
 
+const SEED_PASSWORD_KEYS = [
+  "SEED_ADMIN_PASSWORD",
+  "SEED_SUPERVISOR_PASSWORD",
+  "SEED_USER_PASSWORD"
+];
+
+function assertSafeDemoSeedConfiguration() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("The destructive demo seeder is disabled in production.");
+  }
+
+  if (process.env.ALLOW_DESTRUCTIVE_DEMO_SEED !== "true") {
+    throw new Error(
+      "Set ALLOW_DESTRUCTIVE_DEMO_SEED=true only for a disposable local database."
+    );
+  }
+
+  for (const key of SEED_PASSWORD_KEYS) {
+    const value = process.env[key];
+    if (!value || value.length < 16) {
+      throw new Error(`${key} must be set to a unique value of at least 16 characters.`);
+    }
+  }
+}
+
 async function seedUsers() {
-  const adminPassword = await bcrypt.hash("Admin@1234", 12);
-  const supervisorPassword = await bcrypt.hash("Supervisor@1234", 12);
-  const userPassword = await bcrypt.hash("User@1234", 12);
+  const adminPassword = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12);
+  const supervisorPassword = await bcrypt.hash(process.env.SEED_SUPERVISOR_PASSWORD, 12);
+  const userPassword = await bcrypt.hash(process.env.SEED_USER_PASSWORD, 12);
 
   await prisma.user.createMany({
     data: [
@@ -297,6 +322,9 @@ async function seedProductCatalog() {
 }
 
 async function main() {
+  // Validate every destructive-operation precondition before touching the database.
+  assertSafeDemoSeedConfiguration();
+
   await prisma.session.deleteMany();
   await prisma.passwordResetToken.deleteMany();
   await prisma.notification.deleteMany();
